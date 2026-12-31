@@ -73,11 +73,11 @@ The calculation is split into two stages:
 
 ### Pipeline diagram
 
-Place the pipeline architecture diagram here.
+<img width="1920" height="1080" alt="Screenshot 2026-12-31 213711" src="https://github.com/user-attachments/assets/d3e320ea-1978-4abc-9357-c60177a6b610" />
 
-**Image path:** `images/pipeline_diagram.png`
 
-The diagram should show the input operands A and B entering the multiplier in Stage 1. The product is then passed to Stage 2, where it is added to C to generate Y. The valid signal should be shown moving alongside the data through the pipeline.
+
+
 
 ![Two-stage pipeline diagram](images/pipeline_diagram.png)
 
@@ -85,15 +85,11 @@ The diagram should show the input operands A and B entering the multiplier in St
 
 The design is written in TL-Verilog and simulated in Makerchip. The first stage calculates the product, while the second stage adds the delayed product and C. The valid signal is delayed by one pipeline stage to keep it aligned with the output.
 
-### Source-code screenshot
+### Verilog Conversion screenshot
+<img width="1920" height="1080" alt="Screenshot 2026-12-31 213851" src="https://github.com/user-attachments/assets/f752acc8-c168-4a2d-b65c-875e2c449131" />
 
-Place a clear screenshot of the complete TL-Verilog code here.
 
-**Image path:** `images/tlverilog_code.png`
 
-![TL-Verilog source code](images/tlverilog_code.png)
-
-The source code is also maintained in the repository as `top.tlv` (if this is the filename used for the submitted design).
 
 ## 5. Simulation and Waveform
 
@@ -106,12 +102,8 @@ The design is simulated using the Makerchip environment. The waveform should be 
 - The data and valid signals remain aligned across the pipeline stages.
 
 ### Waveform screenshot
+<img width="1920" height="1080" alt="Screenshot 2026-12-31 213820" src="https://github.com/user-attachments/assets/66be4fa4-b992-4a2f-959a-4dfa54a87725" />
 
-Place the Makerchip waveform screenshot here. Make sure the signal names, values and clock cycles are readable.
-
-**Image path:** `images/waveform.png`
-
-![Makerchip simulation waveform](images/waveform.png)
 
 ## 6. Cycle-by-Cycle Data Propagation
 
