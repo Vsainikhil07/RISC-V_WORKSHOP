@@ -1,161 +1,235 @@
-# Assignment 2: Student-ID-Based Pipelined Arithmetic Using TL-Verilog
+# Assignment 2 --- Student-ID-Based Pipelined Arithmetic
 
-## Overview
+> **Coursework:** TL-Verilog / Digital Design\
+> **Simulation environment:** Makerchip\
+> **Student ID:** `25eg504d07`
 
-This assignment implements a two-stage pipelined arithmetic circuit in **TL-Verilog using Makerchip**. The operation, pipeline depth and valid-control behaviour are selected from the student ID, as specified in the assessment.
+## 1. Project Snapshot
 
-The design calculates:
+This assignment implements a small arithmetic datapath as a two-stage
+pipeline. The circuit evaluates the expression:
 
-\[
-Y = (A \times B) + C
-\]
+\[ Y = (A `\times `{=tex}B) + C \]
 
-The arithmetic is divided across two pipeline stages so that the multiplication is performed first and the addition is performed in the next stage.
+The operation, pipeline depth, and input-valid behaviour are selected
+using the specified digits of the student ID.
 
-## Student Details
+  -----------------------------------------------------------------------------------
+  Configuration                 ID digit Rule applied     Selected configuration
+  item                                                    
+  ---------------- --------------------- ---------------- ---------------------------
+  Valid-control         First digit: `2` `0–2`: accept    Continuous input acceptance
+  mode                                   every cycle      
 
-| Item | Value |
-|---|---|
-| Student ID | `25eg504d07` |
-| Assigned operation | \(Y = (A \times B) + C\) |
-| Pipeline depth | 2 stages |
-| Valid-control condition | Accept input every cycle |
-| Input values used in the implementation | A = 25, B = 5, C = 4 |
-| Expected output | 129 |
+  Pipeline depth      Second-last digit: `0–2`: two       2 stages
+                                     `0` stages           
 
-**Parameter note:** The arithmetic values above follow the values used in the submitted implementation (`A = 25`, `B = 5`, `C = 4`). The assessment describes operand extraction for a five-digit numeric ID; since the institute ID is alphanumeric and contains more than five numeric characters, confirm the operand-extraction convention with the instructor if a different convention was specified in class.
+  Arithmetic             Last digit: `7` `6–7`: multiply, (Y=(A`\times `{=tex}B)+C)
+  operation                              then add         
+  -----------------------------------------------------------------------------------
 
-## 1. Student-ID-Based Selection
+## 2. Design Objective
 
-According to the assessment rules:
+The goal is to express the arithmetic calculation as separate pipeline
+stages in TL-Verilog, simulate the design in Makerchip, and inspect the
+waveform to check the data and valid signals.
 
-- The last digit selects the arithmetic operation.
-- The second-last digit selects the number of pipeline stages.
-- The first digit selects the valid-control condition.
+The design is organised as follows:
 
-For this implementation, the selected configuration is:
+-   **Stage 1:** Multiply the two operands, (P=A`\times `{=tex}B).
+-   **Stage 2:** Add the delayed third operand, (Y=P+C).
+-   **Valid tracking:** Carry the input-valid indication through the
+    same pipeline so it stays aligned with the result.
 
-- **Operation:** \(Y = (A \times B) + C\)
-- **Pipeline:** 2 stages
-- **Valid control:** Input data is accepted every cycle.
+## 3. Test Inputs and Expected Result
 
-## 2. Arithmetic Operand Values
+The current implementation uses these constant operands:
 
-The values used by the design are:
+  Signal     Decimal value
+  -------- ---------------
+  A                     25
+  B                      5
+  C                      4
 
-| Operand | Value |
-|---|---:|
-| A | 25 |
-| B | 5 |
-| C | 4 |
+Expected arithmetic:
 
-The expected result is calculated manually:
+\[ P = 25 `\times 5`{=tex} = 125 \]
 
-\[
-\begin{aligned}
-Y &= (A \times B) + C \\
-  &= (25 \times 5) + 4 \\
-  &= 125 + 4 \\
-  &= \boxed{129}
-\end{aligned}
-\]
+\[ Y = 125 + 4 = `\boxed{129}`{=tex} \]
 
-The output should be treated as meaningful only when `valid_out = 1`.
+**Expected output:** `129` (when `valid_out` indicates that the output
+is valid).
 
-## 3. Pipeline Architecture
+> **Input-selection note:** The assignment description refers to
+> extracting operands from a five-digit numeric ID, while the supplied
+> student ID is alphanumeric. The values above are the constants used in
+> the current implementation; confirm the operand-selection convention
+> with the instructor if the assessment requires a different extraction
+> rule.
 
-The calculation is split into two stages:
+## 4. Pipeline Architecture
 
-| Pipeline stage | Operation | Output |
-|---|---|---|
-| Stage 1 (`@1`) | Multiply A and B | `product = A × B = 125` |
-| Stage 2 (`@2`) | Add C to the delayed product | `y = product + C = 129` |
-
-### Pipeline diagram
-
-<img width="1920" height="1080" alt="Screenshot 2026-12-31 213711" src="https://github.com/user-attachments/assets/d3e320ea-1978-4abc-9357-c60177a6b610" />
-
-
-
-
-
-![Two-stage pipeline diagram](images/pipeline_diagram.png)
-
-## 4. TL-Verilog Implementation
-
-The design is written in TL-Verilog and simulated in Makerchip. The first stage calculates the product, while the second stage adds the delayed product and C. The valid signal is delayed by one pipeline stage to keep it aligned with the output.
-
-### Verilog Conversion screenshot
-<img width="1920" height="1080" alt="Screenshot 2026-12-31 213851" src="https://github.com/user-attachments/assets/f752acc8-c168-4a2d-b65c-875e2c449131" />
-
-
-
-
-## 5. Simulation and Waveform
-
-The design is simulated using the Makerchip environment. The waveform should be checked to confirm that:
-
-- The input values are applied as expected.
-- Stage 1 produces the multiplication result, 125.
-- Stage 2 produces the final result, 129.
-- `valid_out` is asserted when the output is meaningful.
-- The data and valid signals remain aligned across the pipeline stages.
-
-### Waveform screenshot
-<img width="1920" height="1080" alt="Screenshot 2026-12-31 213820" src="https://github.com/user-attachments/assets/66be4fa4-b992-4a2f-959a-4dfa54a87725" />
-
-
-## 6. Cycle-by-Cycle Data Propagation
-
-The following describes the intended pipeline behaviour. Exact cycle labels should be matched to the waveform captured from Makerchip.
-
-| Pipeline activity | Data operation | Valid signal |
-|---|---|---|
-| Input accepted | A = 25, B = 5, C = 4 | `valid_in = 1` |
-| Stage 1 | `product = 25 × 5 = 125` | Valid advances with the product |
-| Stage 2 | `y = 125 + 4 = 129` | `valid_out = 1` when Y is valid |
-
-Because the selected valid-control condition accepts input every cycle, a new input can enter the pipeline on each active cycle. Once the pipeline is filled, the design can produce a valid result every cycle, provided the input and valid signals are correctly aligned.
-
-## 7. Pipeline Partitioning Justification
-
-The arithmetic expression contains a multiplication followed by an addition. The design separates these operations into two stages:
-
-1. **Stage 1:** Performs the multiplication \(A \times B\).
-2. **Stage 2:** Adds C to the product.
-
-This partition follows the required two-stage pipeline depth and keeps the operations in their natural dependency order. The product from Stage 1 is delayed and used in Stage 2, while the valid signal is delayed by the same number of pipeline boundaries to maintain alignment.
-
-## 8. Expected Result
-
-For the selected input values:
-
-- `A = 25`
-- `B = 5`
-- `C = 4`
-
-The expected output is:
-
-\[
-\boxed{Y = 129}
-\]
-
-The simulation result should be compared with this manually calculated value. The output is considered valid only when `valid_out` is high.
-
-## 9. Conclusion
-
-The assignment demonstrates the implementation of a student-ID-based arithmetic circuit using TL-Verilog. The required expression is divided into two pipeline stages: multiplication in the first stage and addition in the second stage. The expected result for the selected inputs is 129. The Makerchip waveform is used to verify the data flow and the alignment of the valid signal through the pipeline.
-
-## Repository Structure
-
-```text
-.
-├── README.md
-├── top.tlv
-└── images
-    ├── pipeline_diagram.png
-    ├── tlverilog_code.png
-    └── waveform.png
+``` text
+          A = 25       B = 5
+              \         /
+               \       /
+             +-----------+
+             |  STAGE 1  |
+             | Multiply  |
+             +-----------+
+                   |
+              P = 125
+                   |
+                   |  delayed C = 4
+                   v
+             +-----------+
+             |  STAGE 2  |
+             |   Add     |
+             +-----------+
+                   |
+               Y = 129
+                   |
+               valid_out
 ```
 
-Replace the three image placeholders with your actual screenshots/diagram, keeping the filenames and folder structure the same.
+Pipelining separates the calculation into stages. Once the pipeline is
+filled, successive transactions can overlap; with continuous valid
+inputs, the design can produce a result every cycle after the pipeline
+latency.
+
+## 5. TL-Verilog Implementation Notes
+
+The design uses a pipeline named `calc` and two stages.
+
+### Stage 1 --- Operand setup and multiplication
+
+-   Assign the operands to 8-bit signals.
+-   Set `valid_in` when reset is inactive.
+-   Compute the product and store it in a 16-bit signal.
+
+### Stage 2 --- Addition and valid propagation
+
+-   Bring the product from the preceding stage using the stage-delay
+    notation.
+-   Bring the matching delayed `C` operand forward.
+-   Add the two values to produce `y`.
+-   Delay `valid_in` by the same number of stages to produce
+    `valid_out`.
+
+The 8-bit operands can represent the selected small positive input
+values. The 16-bit product/result path provides sufficient width for
+this example.
+
+## 6. Verification in Makerchip
+
+Open the TL-Verilog design in Makerchip, run the simulation, and inspect
+the generated waveform. Check that:
+
+1.  The input signals show `A = 25`, `B = 5`, and `C = 4`.
+2.  The multiplication result is `125`.
+3.  The second stage adds the corresponding delayed `C` value.
+4.  The final result is `129`.
+5.  `valid_in` is asserted when reset is inactive.
+6.  `valid_out` is aligned with the output transaction.
+
+## 7. Evidence / Screenshots
+
+Add your own Makerchip screenshots in the locations below. Use the exact
+titles as captions so the evidence is easy to follow.
+
+### Screenshot 1 --- TL-Verilog Source Code
+
+`![Screenshot 1 — TL-Verilog Source Code](screenshots/01-tlverilog-source.png)`
+
+*Place a screenshot showing the complete two-stage TL-Verilog
+implementation.*
+
+### Screenshot 2 --- Makerchip Simulation Result
+
+`![Screenshot 2 — Makerchip Simulation Result](screenshots/02-makerchip-simulation.png)`
+
+*Place a screenshot showing the simulation has run successfully.*
+
+### Screenshot 3 --- Pipeline Waveform
+
+`![Screenshot 3 — Pipeline Waveform](screenshots/03-pipeline-waveform.png)`
+
+*Place a waveform screenshot with the input operands, product, output,
+reset, and valid signals visible.*
+
+### Screenshot 4 --- Final Output Verification
+
+`![Screenshot 4 — Final Output Verification](screenshots/04-final-output.png)`
+
+*Place a close-up showing the output value `129` while `valid_out` is
+asserted.*
+
+> Create a folder named `screenshots` in the repository and save the
+> images using the filenames shown above. If your screenshots use
+> different filenames, update the image paths in this README.
+
+## 8. Important Signals
+
+  -----------------------------------------------------------------------
+  Signal                  Purpose                 Expected value /
+                                                  behaviour
+  ----------------------- ----------------------- -----------------------
+  `reset`                 Resets the design       Active during reset
+
+  `a`                     First operand           `25`
+
+  `b`                     Second operand          `5`
+
+  `c`                     Third operand           `4`
+
+  `product`               Intermediate            `125`
+                          multiplication result   
+
+  `y`                     Final arithmetic result `129`
+
+  `valid_in`              Indicates an accepted   High when reset is
+                          input transaction       inactive
+
+  `valid_out`             Indicates a valid       Delayed to match the
+                          output transaction      pipeline result
+  -----------------------------------------------------------------------
+
+## 9. Key Concepts Demonstrated
+
+-   **TL-Verilog:** A hardware-description language that provides a
+    pipeline-oriented way to describe hardware.
+-   **Pipeline stage:** One step in a multi-stage hardware operation.
+-   **Clock cycle:** A timing interval in which registered pipeline data
+    advances.
+-   **Valid signal:** Indicates whether the associated data represents a
+    real transaction.
+-   **Throughput:** The rate at which completed results are produced. A
+    filled pipeline accepting an input each cycle can sustain one result
+    per cycle.
+
+## 10. Conclusion
+
+The assignment demonstrates a two-stage pipelined arithmetic circuit in
+TL-Verilog. The first stage calculates the product of `A` and `B`, and
+the second stage adds `C`. For the current test operands, the expected
+result is **129**. Makerchip simulation and waveform inspection are used
+to verify the arithmetic result and the alignment of the valid signal.
+
+------------------------------------------------------------------------
+
+**Repository contents (suggested)**
+
+``` text
+Assignment-2/
+├── README.md
+├── src/
+│   └── arithmetic_pipeline.tlv
+└── screenshots/
+    ├── 01-tlverilog-source.png
+    ├── 02-makerchip-simulation.png
+    ├── 03-pipeline-waveform.png
+    └── 04-final-output.png
+```
+
+*The folder and source filenames above are a suggested, distinct
+organisation. Rename them to match the files you actually upload.*
